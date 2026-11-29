@@ -234,6 +234,14 @@ void Unit::setGPUs(const std::set<string> &gpus) {
   auto l = createList();
   for (auto id: gpus) l->append(id);
   insert("gpus", l);
+
+  // Keep the GPU names in the WU history, a GPU can be removed or replaced
+  auto descriptions = createDict();
+  for (auto id: gpus)
+    if (app.getGPUs().has(id))
+      descriptions->insert(
+        id, app.getGPUs().get(id)->getString("description", ""));
+  insert("gpu_descriptions", descriptions);
 }
 
 
