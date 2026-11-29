@@ -115,7 +115,8 @@ void Groups::triggerUpdate() {
 void Groups::setState(const JSON::Value &msg) {
   if (msg.hasString("group")) {
     auto name = msg.getString("group");
-    LOG_INFO(1, "Group " << name << " state " << msg.getString("state"));
+    LOG_INFO(1, "Group " << (name.empty() ? "Default" : name) << " state "
+             << msg.getString("state"));
     getGroup(name).setState(msg);
 
   } else {
