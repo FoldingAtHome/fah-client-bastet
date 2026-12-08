@@ -1,5 +1,6 @@
 Import('*')
 
 unitLoad = env.Program('unitLoad', 'unitLoad.cpp')
+groupPause = env.Program('groupPause', 'groupPause.cpp')
 
-Return('unitLoad')
+Return('unitLoad', 'groupPause')

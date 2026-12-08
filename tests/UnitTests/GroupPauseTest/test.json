@@ -1,0 +1,5 @@
+{
+  "command": "%(suite-dir)s/groupPause",
+  "args": ["--log-to-screen=true", "--log-time=false", "--log-color=false",
+           "--verbosity=0"]
+}
