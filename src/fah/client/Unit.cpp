@@ -319,8 +319,8 @@ uint64_t Unit::getCreditEstimate() const {
   double eta   = getRunTimeEstimate() * (1 - getEstimatedProgress());
   double delta = (double)Time::now() - requested + eta;
 
-  // No bonus after timeout
-  if (0 < delta && delta < timeout) {
+  // No bonus after timeout.  Below one second the bonus would blow up.
+  if (1 <= delta && delta < timeout) {
     double bonus = sqrt(0.75 * (double)deadline / delta); // Bonus formula
     if (1 < bonus) credit *= bonus;
   }
