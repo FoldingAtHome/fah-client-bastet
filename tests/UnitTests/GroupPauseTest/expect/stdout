@@ -1,0 +1,7 @@
+unit=1 failed_wus=1 lost_wus=1 paused=0 failed=""
+unit=2 failed_wus=2 lost_wus=2 paused=0 failed=""
+unit=3 failed_wus=3 lost_wus=3 paused=0 failed=""
+unit=4 failed_wus=4 lost_wus=4 paused=0 failed=""
+W :test:Pausing due to 5 lost work units.
+unit=5 failed_wus=5 lost_wus=5 paused=1 failed="Paused due too many failed Work Units."
+unit=6 failed_wus=6 lost_wus=6 paused=1 failed="Paused due too many failed Work Units."

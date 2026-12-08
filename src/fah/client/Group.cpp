@@ -155,6 +155,9 @@ void Group::unitComplete(const string &reason, bool downloaded) {
       insert("lost_wus", ++lostWUs);
 
       if (4 < lostWUs) {
+        if (!config->getPaused())
+          LOG_WARNING("Pausing due to " << lostWUs << " lost work units.");
+
         insert("failed", "Paused due too many failed Work Units.");
         config->setPaused(true);
       }
