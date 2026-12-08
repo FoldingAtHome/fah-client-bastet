@@ -312,10 +312,15 @@ uint64_t Unit::getCreditEstimate() const {
   uint64_t requested = Time::parse(data->selectString("request.data.time"));
   uint64_t timeout   = data->selectU64("assignment.data.timeout",  0);
   uint64_t deadline  = data->selectU64("assignment.data.deadline", 0);
-  int64_t  delta     = (int64_t)Time::now() - requested + getETA();
+
+  // Do not round the ETA down like getETA().  Rounding errors in the progress
+  // estimate can make the rounded ETA drop by zero or two seconds instead of
+  // one from one second to the next, and the PPD then flips between two values.
+  double eta   = getRunTimeEstimate() * (1 - getEstimatedProgress());
+  double delta = (double)Time::now() - requested + eta;
 
   // No bonus after timeout
-  if (0 < delta && delta < (int64_t)timeout) {
+  if (0 < delta && delta < timeout) {
     double bonus = sqrt(0.75 * (double)deadline / delta); // Bonus formula
     if (1 < bonus) credit *= bonus;
   }
