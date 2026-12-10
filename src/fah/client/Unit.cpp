@@ -158,7 +158,7 @@ Unit::Unit(App &app, const JSON::ValuePtr &data) : Unit(app) {
 
 
 Unit::~Unit() {
-  cancelRequest();
+  pr.release();
   endLogCopy();
 }
 
@@ -209,6 +209,11 @@ const char *Unit::getPauseReason() const {
 
 
 bool Unit::isRunning() const {return process.isSet();}
+
+
+bool Unit::isTransferring(bool upload) const {
+  return pr.isSet() && getState() == (upload ? UNIT_UPLOAD : UNIT_DOWNLOAD);
+}
 
 
 void Unit::setCPUs(uint32_t cpus) {
@@ -426,7 +431,11 @@ void Unit::save() {
 }
 
 
-void Unit::cancelRequest() {pr.release();}
+void Unit::cancelRequest() {
+  // Let units waiting for a transfer slot try again
+  if (isTransferring(true) || isTransferring(false)) app.triggerUpdate();
+  pr.release();
+}
 
 
 void Unit::setState(UnitState state) {
@@ -978,6 +987,7 @@ void Unit::monitorRun() {
 
 void Unit::clean(const string &result) {
   LOG_DEBUG(3, "Cleaning WU: " << result);
+  cancelRequest(); // Terminate any active connection
 
   if (!id.empty()) {
     // Log WU
@@ -1237,6 +1247,14 @@ void Unit::downloadResponse(const JSON::ValuePtr &data) {
 void Unit::download() {
   if (pr.isSet()) return; // Already downloading
 
+  // Wait for a free download slot
+  if (!app.canTransfer(false)) {
+    if (!slotWait) LOG_INFO(1, "Waiting for a free download slot");
+    slotWait = true;
+    return;
+  }
+  slotWait = false;
+
   auto uri = getWSURL("/assign");
   LOG_INFO(1, "Downloading WU from " << uri);
 
@@ -1264,6 +1282,14 @@ void Unit::uploadResponse(const JSON::ValuePtr &data) {
 
 void Unit::upload() {
   if (pr.isSet()) return; // Already uploading
+
+  // Wait for a free upload slot
+  if (!app.canTransfer(true)) {
+    if (!slotWait) LOG_INFO(1, "Waiting for a free upload slot");
+    slotWait = true;
+    return;
+  }
+  slotWait = false;
 
   // Monitor upload progress
   auto progressCB =
@@ -1315,6 +1341,8 @@ void Unit::dump() {
 
 
 void Unit::response(HTTP::Request &req) {
+  // Let units waiting for a transfer slot try again
+  if (isTransferring(true) || isTransferring(false)) app.triggerUpdate();
   pr.release(); // Deref request object
 
   try {

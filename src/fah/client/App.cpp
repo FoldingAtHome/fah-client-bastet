@@ -134,6 +134,12 @@ App::App() :
   options.add("web-root", "Path to files to be served by the client's Web "
               "server")->setDefault("fah-web-control/dist");
   options.add("on-idle", "Folding only when idle.")->setDefault(false);
+  options.add("max-downloads", "Maximum number of work units downloading at "
+              "the same time.  0 means no limit.",
+              new MinMaxConstraint<int32_t>(0, 1000))->setDefault(0);
+  options.add("max-uploads", "Maximum number of work unit results uploading "
+              "at the same time.  0 means no limit.",
+              new MinMaxConstraint<int32_t>(0, 1000))->setDefault(0);
   options.popCategory();
 
   // Note these options are available but hidden in non-debug builds
@@ -289,6 +295,21 @@ void App::remove(Remote &remote) {
 void App::triggerUpdate() {getGroups()->triggerUpdate();}
 bool App::isActive()   const {return getUnits()->isActive();}
 bool App::hasFailure() const {return getUnits()->hasFailure();}
+
+
+bool App::canTransfer(bool upload) const {
+  int max = options[upload ? "max-uploads" : "max-downloads"].toInteger();
+  if (max <= 0) return true;
+
+  auto units = getUnits();
+  int count  = 0;
+
+  for (unsigned i = 0; i < units->size(); i++)
+    if (units->getUnit(i)->isTransferring(upload) && max <= ++count)
+      return false;
+
+  return true;
+}
 
 
 void App::setState(const JSON::Value &msg) {
