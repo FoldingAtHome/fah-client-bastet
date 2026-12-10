@@ -508,9 +508,14 @@ int App::init(int argc, char *argv[]) {
 void App::run() {
   setup();
 
+  // Not through setState(), which checks change times against this client's
+  // clock.  It could ignore this pause, or a later Fold sent from a clock that
+  // is a little behind.
   if (options["pause-on-start"].toBoolean()) {
     LOG_INFO(1, "Pausing on start");
-    setState("pause");
+    auto msg = createDict();
+    msg->insert("state", "pause");
+    getGroups()->setState(*msg);
   }
 
   server->init();
