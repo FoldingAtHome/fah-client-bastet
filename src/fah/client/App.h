@@ -129,6 +129,7 @@ namespace FAH {
       void triggerUpdate();
       bool isActive() const;
       bool hasFailure() const;
+      bool canTransfer(bool upload) const;
       void setState(const cb::JSON::Value &msg);
       void setState(const std::string &state);
       bool getPaused() const;

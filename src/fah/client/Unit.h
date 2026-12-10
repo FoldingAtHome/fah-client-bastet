@@ -76,6 +76,7 @@ namespace FAH {
       unsigned bytesCopiedToLog = 0;
 
       unsigned retries     = 0;
+      bool     slotWait    = false;
       double   wait        = 0;
       int      cs          = -1;
       uint32_t runningCPUs = 0;
@@ -120,6 +121,7 @@ namespace FAH {
       void setPause(bool pause);
       const char *getPauseReason() const;
       bool isRunning() const;
+      bool isTransferring(bool upload) const;
 
       void setCPUs(uint32_t cpus);
       uint32_t getCPUs() const {return getU32("cpus");}
