@@ -134,6 +134,9 @@ App::App() :
   options.add("web-root", "Path to files to be served by the client's Web "
               "server")->setDefault("fah-web-control/dist");
   options.add("on-idle", "Folding only when idle.")->setDefault(false);
+  options.add("pause-on-start", "Pause all resource groups when the client "
+              "starts, whatever their state was when it stopped."
+              )->setDefault(false);
   options.popCategory();
 
   // Note these options are available but hidden in non-debug builds
@@ -504,6 +507,11 @@ int App::init(int argc, char *argv[]) {
 
 void App::run() {
   setup();
+
+  if (options["pause-on-start"].toBoolean()) {
+    LOG_INFO(1, "Pausing on start");
+    setState("pause");
+  }
 
   server->init();
   account->init();
