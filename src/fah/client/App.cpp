@@ -133,6 +133,9 @@ App::App() :
   opt->setDefault("https://([^./]+\\.)*foldingathome\\.org");
   options.add("web-root", "Path to files to be served by the client's Web "
               "server")->setDefault("fah-web-control/dist");
+  options.add("pause-on-start", "Pause all resource groups when the client "
+              "starts, whatever their state was when it stopped."
+              )->setDefault(false);
   options.add("on-idle", "Folding only when idle.")->setDefault(false);
   options.popCategory();
 
@@ -504,6 +507,16 @@ int App::init(int argc, char *argv[]) {
 
 void App::run() {
   setup();
+
+  // Not through setState(), which checks change times against this client's
+  // clock.  It could ignore this pause, or a later Fold sent from a clock that
+  // is a little behind.
+  if (options["pause-on-start"].toBoolean()) {
+    LOG_INFO(1, "Pausing on start");
+    auto msg = createDict();
+    msg->insert("state", "pause");
+    getGroups()->setState(*msg);
+  }
 
   server->init();
   account->init();
