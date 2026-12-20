@@ -93,9 +93,11 @@ void Core::failed() {
 
 
 void Core::ready() {
+  auto self = SmartPtr(this);
   if (state != CORE_INVALID) state = CORE_READY;
-  for (auto &cb: progressCBs) cb(1, 1);
-  progressCBs.clear(); // Release callbacks
+  decltype(progressCBs) cbs;
+  cbs.swap(progressCBs);
+  for (auto &cb: cbs) cb(1, 1);
 }
 
 
@@ -211,6 +213,7 @@ void Core::download(const string &url) {
 
   // Monitor download progress
   auto progressCB = [this] (const Progress &p) {
+    if (isReady() || isInvalid()) return;
     for (auto &cb: progressCBs)
       cb(p.getTotal(), p.getSize());
   };
@@ -259,7 +262,7 @@ void Core::test() {
   auto code = process->wait();
   if (code) {
     LOG_ERROR("Core test failed, invalid exit code: " << code);
-    failed();
+    return failed();
   }
 
   // Core ready

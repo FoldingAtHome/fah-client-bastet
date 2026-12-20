@@ -49,7 +49,9 @@ const SmartPointer<Core> &Cores::get(const JSON::ValuePtr &data) {
   auto it = cores.find(url);
   if (it == cores.end() || it->second->isInvalid()) {
     SmartPointer<Core> core = new Core(app, data->copy());
-    it = cores.insert(cores_t::value_type(url, core)).first;
+    if (it == cores.end())
+      it = cores.insert(cores_t::value_type(url, core)).first;
+    else it->second = core;
   }
 
   return it->second;
