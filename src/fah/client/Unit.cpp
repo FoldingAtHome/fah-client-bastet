@@ -57,6 +57,7 @@
 
 #include <cbang/util/Random.h>
 #include <cbang/util/HumanSize.h>
+#include <cbang/util/WeakCallback.h>
 
 #include <cbang/net/Base64.h>
 #include <cbang/openssl/Digest.h>
@@ -592,10 +593,12 @@ void Unit::getCore() {
 
   auto cb =
     [this] (unsigned complete, int total) {
+      if (getState() != UNIT_CORE || !core.isSet()) return;
       setProgress(complete, total);
 
       if (core->isInvalid()) {
         LOG_INFO(1, "Failed to download core");
+        core.release();
         retry();
 
       } else if (core->isReady()) {
@@ -611,7 +614,7 @@ void Unit::getCore() {
       }
     };
 
-  core->addProgressCallback(cb);
+  core->addProgressCallback(WeakCall(this, cb));
 }
 
 
