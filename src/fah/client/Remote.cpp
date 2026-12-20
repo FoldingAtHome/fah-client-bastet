@@ -59,7 +59,8 @@ void Remote::sendViz() {
   }
 
   auto topology = unit->getTopology();
-  auto frames   = unit->getFrames();
+  const auto &frames = unit->getFrames();
+  const auto frameCount = frames.size();
 
   if (topology.isNull()) return;
 
@@ -74,7 +75,7 @@ void Remote::sendViz() {
   }
 
   // Send frames
-  while (vizFrame < frames.size()) {
+  while (vizFrame < frameCount && vizFrame < frames.size()) {
     SmartPointer<JSON::List> changes = new JSON::List;
     changes->append("viz");
     changes->append(vizUnitID);
