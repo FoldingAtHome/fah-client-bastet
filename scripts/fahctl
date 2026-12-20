@@ -51,9 +51,15 @@ parser.add_argument('-a', '--address', default = '127.0.0.1:7396',
 
 args = parser.parse_args()
 
-u = urlparse('ws://' + args.address)
-host = u.hostname or '127.0.0.1'
-port = u.port or 7396
+try:
+  u = urlparse('ws://' + args.address)
+  host = u.hostname or '127.0.0.1'
+  if ':' in host: host = f'[{host}]'
+  port = u.port or 7396
+except ValueError as e:
+  print(f'{e}: {args.address}', file = sys.stderr)
+  sys.exit(1)
+
 url = f'ws://{host}:{port}/api/websocket'
 
 # Connect
