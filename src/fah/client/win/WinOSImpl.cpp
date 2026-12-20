@@ -262,7 +262,7 @@ LRESULT WinOSImpl::windowProc(HWND hWnd, UINT message, WPARAM wParam,
   case WM_QUERYENDSESSION: return 1; // Agree to shutdowns
 
   case WM_ENDSESSION:
-    if (!lParam) return 0;  // Shutdown was cancelled
+    if (!wParam) return 0;  // Shutdown was cancelled
     OS::requestExit();
     if (hWnd) ShutdownBlockReasonCreate(hWnd, L"Folding@home shutting down");
     return 0;
