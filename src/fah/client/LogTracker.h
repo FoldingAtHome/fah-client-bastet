@@ -59,7 +59,7 @@ namespace FAH {
       unsigned head  = 0;
       unsigned tail  = 0;
       unsigned last  = 0;
-      uint64_t index = 0;
+      uint64_t index = 1;
 
     public:
       LogTracker(cb::Event::Base &base);
