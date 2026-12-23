@@ -292,6 +292,7 @@ LRESULT WinOSImpl::windowProc(HWND hWnd, UINT message, WPARAM wParam,
     case ID_USER_WEBCONTROL: openWebControl();          return 0;
     case ID_USER_FOLD:       OS::setState(STATE_FOLD);  return 0;
     case ID_USER_PAUSE:      OS::setState(STATE_PAUSE); return 0;
+    case ID_USER_FINISH:     OS::setState(STATE_FINISH); return 0;
     case ID_USER_ABOUT:      showAbout(hWnd);           return 0;
     case ID_USER_EXIT:       OS::requestExit();         return 0;
     }
@@ -387,6 +388,7 @@ void WinOSImpl::popup(HWND hWnd) {
   AppendMenu(hMenu, MF_SEPARATOR, 0, 0);
   AppendMenu(hMenu, 0, ID_USER_FOLD,       "&Fold");
   AppendMenu(hMenu, 0, ID_USER_PAUSE,      "&Pause");
+  AppendMenu(hMenu, 0, ID_USER_FINISH,     "Fi&nish");
   AppendMenu(hMenu, MF_SEPARATOR, 0, 0);
   AppendMenu(hMenu, 0, ID_USER_ABOUT,      "&About");
   AppendMenu(hMenu, 0, ID_USER_EXIT,       "&Quit");
