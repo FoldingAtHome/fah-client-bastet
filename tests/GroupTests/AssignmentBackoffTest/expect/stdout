@@ -1,0 +1,7 @@
+paused=1
+enabled=8
+gpu conflict=1
+cpu conflict=1
+waiting=1
+units=2
+gpu only=1

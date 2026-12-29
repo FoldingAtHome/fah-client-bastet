@@ -1,0 +1,4 @@
+{
+  "command": "%(suite-dir)s/assignmentBackoff",
+  "args": "--log-to-screen=false"
+}

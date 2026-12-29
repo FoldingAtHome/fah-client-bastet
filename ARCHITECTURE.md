@@ -75,12 +75,12 @@ can be added at runtime by remotes.
 1. Triggers each unit's `next()`.
 2. Reaps completed units.
 3. Honors graceful shutdown.
-4. Bails if paused, idle-waiting, battery-waiting, or assigning.
+4. Bails if paused, idle-waiting, battery-waiting, or in group backoff. Reserves resources for outstanding assignments.
 5. Allocates GPUs (each GPU WU gets its minimum CPUs).
 6. Distributes extra CPUs to enabled GPU WUs up to their max.
 7. Distributes remaining CPUs to CPU WUs.
 8. Sets `pause` on units that didn't get resources.
-9. Creates a new Unit (calls `Units::add`) if under the max-WU cap and
+9. Creates a new Unit (calls `Units::add`) if no assignment is pending, under the max-WU cap and
    any resources are still free.
 
 ### Config (`Config.h/cpp`)
