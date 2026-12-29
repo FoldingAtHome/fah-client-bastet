@@ -215,7 +215,7 @@ void Group::update() {
 
   // No further action if waiting
   if (config->getPaused() || waitForIdle() || waitOnBattery() || waitOnGPU() ||
-      isAssigning() || Time::now() < waitUntil)
+      Time::now() < waitUntil)
     return event->add(0.25); // Check again later
 
   // Allocate resources
@@ -223,15 +223,30 @@ void Group::update() {
   std::set<string> remainingGPUs = config->getGPUs();
   std::set<string> enabledWUs;
 
+  // An outstanding request already advertised these resources. Keep them
+  // reserved, but let unrelated work run while the request backs off.
+  bool assigning = false;
+  bool reservedCPUs = false;
+  for (auto unit: units()) {
+    if (!unit->isAssigning()) continue;
+    assigning = true;
+    unsigned cpus = unit->getCPUs();
+    if (cpus) reservedCPUs = true;
+    remainingCPUs -= min(remainingCPUs, cpus);
+    for (auto &id: unit->getGPUs()) remainingGPUs.erase(id);
+  }
+
   // Allocate GPUs with minimum CPU requirements
   for (auto unit: units()) {
-    if (UNIT_RUN < unit->getState()) continue;
+    if (unit->isAssigning() || UNIT_RUN < unit->getState()) continue;
 
     auto unitGPUs = unit->getGPUs();
     if (unitGPUs.empty()) continue;
 
-    uint32_t minCPUs  = unit->getMinCPUs();
-    bool     runnable = minCPUs <= remainingCPUs || minCPUs < 2;
+    uint32_t minCPUs = unit->getMinCPUs();
+    // Preserve the single-thread GPU allowance unless it would borrow
+    // a CPU reserved by a pending assignment.
+    bool runnable = minCPUs <= remainingCPUs || (!reservedCPUs && minCPUs < 2);
 
     std::set<string> gpusWithWU = remainingGPUs;
     for (auto id: unitGPUs) runnable &= gpusWithWU.erase(id) != 0;
@@ -259,8 +274,9 @@ void Group::update() {
 
   // Allocate remaining CPUs to existing CPU WUs
   for (auto unit: units()) {
-    if (unit->hasGPUs() || remainingCPUs < unit->getMinCPUs() ||
-        UNIT_RUN < unit->getState()) continue;
+    if (unit->isAssigning() || unit->hasGPUs() ||
+        remainingCPUs < unit->getMinCPUs() || UNIT_RUN < unit->getState())
+      continue;
 
     uint32_t maxCPUs = unit->getMaxCPUs();
     uint32_t cpus    = min(maxCPUs, remainingCPUs);
@@ -274,6 +290,7 @@ void Group::update() {
   unsigned wuCount = 0;
   for (auto unit: units()) {
     wuCount++;
+    if (unit->isAssigning()) continue;
     bool pause = unit->atRunState() && !enabledWUs.count(unit->getID());
     unit->setPause(pause);
     LOG_DEBUG(3, "Unit " << unit->getID() << (pause ? " paused" : " enabled"));
@@ -282,6 +299,9 @@ void Group::update() {
   // Report allocation status
   LOG_DEBUG(1, "Remaining CPUs: " << remainingCPUs << ", Remaining GPUs: "
     << remainingGPUs.size() << ", Active WUs: " << enabledWUs.size());
+
+  // Only one assignment request may be outstanding for the group.
+  if (assigning) return event->add(0.25);
 
   // Handle finish, don't add any new WUs
   if (config->getFinish()) {
